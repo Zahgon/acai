@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.google.acai;
 
 import static com.google.common.base.Preconditions.checkNotNull;
-
 import com.google.acai.TestScope.TestScopeModule;
 import com.google.acai.TestingServiceModule.TearDownAccepterModule;
 import com.google.common.annotations.VisibleForTesting;
@@ -62,157 +60,125 @@ import org.junit.runners.model.Statement;
  * <p>See the {@code README.md} file for detailed usage examples.
  */
 public class Acai implements MethodRule {
-  private static final Map<Class<? extends Module>, TestEnvironment> environments = new HashMap<>();
-  private static final Key<Set<TestingService>> TESTING_SERVICES_KEY =
-      new Key<Set<TestingService>>(AcaiInternal.class) {};
 
-  private final Class<? extends Module> module;
+    private static final Map<Class<? extends Module>, TestEnvironment> environments = new HashMap<>();
 
-  /**
-   * Creates a rule that builds the test injector from {@code module}, which must have a no-arg
-   * constructor.
-   *
-   * @param module the Guice module class used to configure injection for tests using this rule
-   */
-  public Acai(Class<? extends Module> module) {
-    this.module = checkNotNull(module);
-  }
-
-  @Override
-  public Statement apply(
-      final Statement statement, FrameworkMethod frameworkMethod, final Object target) {
-    return new Statement() {
-      @Override
-      public void evaluate() throws Throwable {
-        TestEnvironment testEnvironment = getOrCreateTestEnvironment(module);
-        testEnvironment.beforeSuiteIfNotAlreadyRun();
-        testEnvironment.enterTestScope();
-        try {
-          testEnvironment.beforeTest();
-          testEnvironment.inject(target);
-          try {
-            statement.evaluate();
-          } finally {
-            testEnvironment.afterTest();
-          }
-        } finally {
-          testEnvironment.exitTestScope();
-        }
-      }
+    private static final Key<Set<TestingService>> TESTING_SERVICES_KEY = new Key<Set<TestingService>>(AcaiInternal.class) {
     };
-  }
 
-  /**
-   * Returns the {@code TestEnvironment} for the module, creating it if this is the first time it
-   * has been requested.
-   */
-  private static TestEnvironment getOrCreateTestEnvironment(Class<? extends Module> module) {
-    if (environments.containsKey(module)) {
-      return environments.get(module);
-    }
-    // Use modules override to configure TearDownAccepter and GuiceberryCompatibilityModule.
-    // This allows reuse of modules which install GuiceBerryModule by overriding its bindings
-    // with equivalent ones from Acai.
-    Injector injector =
-        Guice.createInjector(
-            Modules.override(instantiateModule(module), new TestScopeModule())
-                .with(new TearDownAccepterModule(), new GuiceberryCompatibilityModule()));
-    TestEnvironment testEnvironment =
-        new TestEnvironment(
-            injector,
-            Dependencies.inOrder(injector.getInstance(TESTING_SERVICES_KEY))
-                .stream()
-                .map(TestingServiceManager::new)
-                .toList());
-    environments.put(module, testEnvironment);
-    return testEnvironment;
-  }
-
-  /**
-   * Instantiates the module from its class ignoring visibility restrictions.
-   *
-   * <p>Will fail if the module does not have a zero argument constructor.
-   */
-  private static Module instantiateModule(Class<? extends Module> module) {
-    try {
-      Constructor<? extends Module> constructor = module.getDeclaredConstructor();
-      constructor.setAccessible(true);
-      return constructor.newInstance();
-    } catch (NoSuchMethodException e) {
-      throw new RuntimeException(
-          "Module provided by user does not have zero argument constructor.", e);
-    } catch (InvocationTargetException e) {
-      if (e.getCause() != null) {
-        Throwables.throwIfUnchecked(e.getCause());
-        throw new RuntimeException(e.getCause());
-      }
-      throw new RuntimeException(e);
-    } catch (InstantiationException | IllegalAccessException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  /**
-   * Resets the static environment map.
-   *
-   * <p>For use in unit tests of Acai itself.
-   */
-  @VisibleForTesting
-  static void testOnlyResetEnvironments() {
-    environments.clear();
-  }
-
-  /**
-   * A TestEnvironment represents a configuration for running tests derived from a single Guice
-   * module.
-   */
-  private static class TestEnvironment {
-    private final Injector injector;
-    private final ImmutableList<TestingServiceManager> testingServices;
-    private final AtomicBoolean beforeSuiteHasRun = new AtomicBoolean(false);
-    private final TestScope testScope;
+    private final Class<? extends Module> module;
 
     /**
-     * Initializes a newly created {@code TestEnvironment} with an {@code injector} and a list of
-     * {@code testingServices} in the order they will be executed.
+     * Creates a rule that builds the test injector from {@code module}, which must have a no-arg
+     * constructor.
+     *
+     * @param module the Guice module class used to configure injection for tests using this rule
      */
-    TestEnvironment(Injector injector, Iterable<TestingServiceManager> testingServices) {
-      this.injector = checkNotNull(injector);
-      this.testingServices = ImmutableList.copyOf(testingServices);
-      this.testScope = injector.getInstance(Key.get(TestScope.class, AcaiInternal.class));
+    public Acai(Class<? extends Module> module) {
+        this.module = checkNotNull(module);
     }
 
-    void inject(Object target) {
-      injector.injectMembers(target);
+    @Override
+    public Statement apply(final Statement statement, FrameworkMethod frameworkMethod, final Object target) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    void beforeSuiteIfNotAlreadyRun() {
-      if (beforeSuiteHasRun.getAndSet(true)) {
-        return;
-      }
-      for (TestingServiceManager testingService : testingServices) {
-        testingService.beforeSuite();
-      }
+    /**
+     * Returns the {@code TestEnvironment} for the module, creating it if this is the first time it
+     * has been requested.
+     */
+    private static TestEnvironment getOrCreateTestEnvironment(Class<? extends Module> module) {
+        if (environments.containsKey(module)) {
+            return environments.get(module);
+        }
+        // Use modules override to configure TearDownAccepter and GuiceberryCompatibilityModule.
+        // This allows reuse of modules which install GuiceBerryModule by overriding its bindings
+        // with equivalent ones from Acai.
+        Injector injector = Guice.createInjector(Modules.override(instantiateModule(module), new TestScopeModule()).with(new TearDownAccepterModule(), new GuiceberryCompatibilityModule()));
+        TestEnvironment testEnvironment = new TestEnvironment(injector, Dependencies.inOrder(injector.getInstance(TESTING_SERVICES_KEY)).stream().map(TestingServiceManager::new).toList());
+        environments.put(module, testEnvironment);
+        return testEnvironment;
     }
 
-    void beforeTest() {
-      for (TestingServiceManager testingService : testingServices) {
-        testingService.beforeTest();
-      }
+    /**
+     * Instantiates the module from its class ignoring visibility restrictions.
+     *
+     * <p>Will fail if the module does not have a zero argument constructor.
+     */
+    private static Module instantiateModule(Class<? extends Module> module) {
+        try {
+            Constructor<? extends Module> constructor = module.getDeclaredConstructor();
+            constructor.setAccessible(true);
+            return constructor.newInstance();
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException("Module provided by user does not have zero argument constructor.", e);
+        } catch (InvocationTargetException e) {
+            if (e.getCause() != null) {
+                Throwables.throwIfUnchecked(e.getCause());
+                throw new RuntimeException(e.getCause());
+            }
+            throw new RuntimeException(e);
+        } catch (InstantiationException | IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    void enterTestScope() {
-      testScope.enter();
+    /**
+     * Resets the static environment map.
+     *
+     * <p>For use in unit tests of Acai itself.
+     */
+    @VisibleForTesting
+    static void testOnlyResetEnvironments() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    void exitTestScope() {
-      testScope.exit();
-    }
+    /**
+     * A TestEnvironment represents a configuration for running tests derived from a single Guice
+     * module.
+     */
+    private static class TestEnvironment {
 
-    void afterTest() {
-      for (TestingServiceManager testingService : testingServices.reverse()) {
-        testingService.afterTest();
-      }
+        private final Injector injector;
+
+        private final ImmutableList<TestingServiceManager> testingServices;
+
+        private final AtomicBoolean beforeSuiteHasRun = new AtomicBoolean(false);
+
+        private final TestScope testScope;
+
+        /**
+         * Initializes a newly created {@code TestEnvironment} with an {@code injector} and a list of
+         * {@code testingServices} in the order they will be executed.
+         */
+        TestEnvironment(Injector injector, Iterable<TestingServiceManager> testingServices) {
+            this.injector = checkNotNull(injector);
+            this.testingServices = ImmutableList.copyOf(testingServices);
+            this.testScope = injector.getInstance(Key.get(TestScope.class, AcaiInternal.class));
+        }
+
+        void inject(Object target) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void beforeSuiteIfNotAlreadyRun() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void beforeTest() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void enterTestScope() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void exitTestScope() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void afterTest() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

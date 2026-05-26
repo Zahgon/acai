@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.google.acai;
 
 import static com.google.common.collect.ImmutableMap.toImmutableMap;
-
 import com.google.common.collect.ImmutableMap;
 import com.google.inject.AbstractModule;
 import com.google.inject.spi.Message;
@@ -63,76 +61,36 @@ import java.util.function.Function;
  * @param <T> the class whose {@code @Bind(lazy = true)} fields define the bindings
  */
 public final class AcaiBoundFieldModule<T> extends AbstractModule {
-  private final Class<T> clazz;
-  private final T instance;
 
-  private AcaiBoundFieldModule(Class<T> clazz) {
-    this.clazz = clazz;
+    private final Class<T> clazz;
 
-    try {
-      instance = clazz.getDeclaredConstructor().newInstance();
-    } catch (ReflectiveOperationException e) {
-      throw new RuntimeException(e);
+    private final T instance;
+
+    private AcaiBoundFieldModule(Class<T> clazz) {
+        this.clazz = clazz;
+        try {
+            instance = clazz.getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException(e);
+        }
     }
-  }
 
-  /**
-   * Returns a module that binds the {@code @Bind(lazy = true)} fields of {@code clazz} for use in a
-   * test. Use like: {@code install(AcaiBoundFieldModule.of(Vars.class));} in your TestEnv.
-   *
-   * <p>NOTE: The class passed must be {@code public static}.
-   *
-   * @param <T> the class whose annotated fields define the bindings
-   * @param clazz the class to instantiate via its no-arg constructor and inspect for bindings
-   * @return a module installing the discovered bindings
-   */
-  public static <T> AcaiBoundFieldModule<T> of(Class<T> clazz) {
-    return new AcaiBoundFieldModule<>(clazz);
-  }
+    /**
+     * Returns a module that binds the {@code @Bind(lazy = true)} fields of {@code clazz} for use in a
+     * test. Use like: {@code install(AcaiBoundFieldModule.of(Vars.class));} in your TestEnv.
+     *
+     * <p>NOTE: The class passed must be {@code public static}.
+     *
+     * @param <T> the class whose annotated fields define the bindings
+     * @param clazz the class to instantiate via its no-arg constructor and inspect for bindings
+     * @return a module installing the discovered bindings
+     */
+    public static <T> AcaiBoundFieldModule<T> of(Class<T> clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void configure() {
-    BoundFieldModule module = BoundFieldModule.of(instance);
-    ImmutableMap<BoundFieldInfo, Object> defaultValues =
-        module.getBoundFields().stream()
-            .filter(
-                info -> {
-                  if (!info.getBindAnnotation().lazy()) {
-                    binder()
-                        .addError(
-                            new Message(
-                                info.getField(), "All bindings must use @Bind(lazy = true)"));
-                    return false;
-                  } else {
-                    return true;
-                  }
-                })
-            .collect(toImmutableMap(Function.identity(), BoundFieldInfo::getValue));
-
-    TestingService testingService =
-        new TestingService() {
-          @BeforeTest
-          void resetInstance() {
-            defaultValues.forEach(
-                (info, value) -> {
-                  try {
-                    info.getField().set(instance, value);
-                  } catch (IllegalAccessException e) {
-                    throw new RuntimeException(e);
-                  }
-                });
-          }
-        };
-
-    bind(clazz).toInstance(instance);
-    install(module);
-
-    install(
-        new TestingServiceModule() {
-          @Override
-          protected void configureTestingServices() {
-            bindTestingService(testingService);
-          }
-        });
-  }
+    @Override
+    protected void configure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

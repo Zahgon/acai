@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.google.acai;
 
 import com.google.common.collect.ImmutableList;
@@ -40,111 +39,97 @@ import javax.inject.Singleton;
  */
 public abstract class TestingServiceModule extends AbstractModule {
 
-  /** Constructor for use by subclasses. */
-  protected TestingServiceModule() {}
+    /**
+     * Constructor for use by subclasses.
+     */
+    protected TestingServiceModule() {
+    }
 
-  /**
-   * Returns a new module which will configure bindings for all the specified {@code services}.
-   *
-   * @param services the testing service classes to bind
-   * @return a module installing those bindings
-   */
-  public static TestingServiceModule forServices(
-      Iterable<Class<? extends TestingService>> services) {
-    return new TestingServiceModule() {
-      @Override
-      protected void configureTestingServices() {
-        for (Class<? extends TestingService> service : services) {
-          bindTestingService(service);
-        }
-      }
-    };
-  }
+    /**
+     * Returns a new module which will configure bindings for all the specified {@code services}.
+     *
+     * @param services the testing service classes to bind
+     * @return a module installing those bindings
+     */
+    public static TestingServiceModule forServices(Iterable<Class<? extends TestingService>> services) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a new module which will configure bindings for all the specified {@code services}.
-   *
-   * @param services the testing service classes to bind
-   * @return a module installing those bindings
-   */
-  @SafeVarargs
-  @CheckReturnValue
-  public static TestingServiceModule forServices(Class<? extends TestingService>... services) {
-    return forServices(ImmutableList.copyOf(services));
-  }
+    /**
+     * Returns a new module which will configure bindings for all the specified {@code services}.
+     *
+     * @param services the testing service classes to bind
+     * @return a module installing those bindings
+     */
+    @SafeVarargs
+    @CheckReturnValue
+    public static TestingServiceModule forServices(Class<? extends TestingService>... services) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns a new module which will bind the supplied {@code services} as instances.
-   *
-   * @param services the testing service instances to bind
-   * @return a module installing those bindings
-   */
-  @CheckReturnValue
-  public static TestingServiceModule forServices(TestingService... services) {
-    return new TestingServiceModule() {
-      @Override
-      protected void configureTestingServices() {
-        for (TestingService service : services) {
-          bindTestingService(service);
-        }
-      }
-    };
-  }
+    /**
+     * Returns a new module which will bind the supplied {@code services} as instances.
+     *
+     * @param services the testing service instances to bind
+     * @return a module installing those bindings
+     */
+    @CheckReturnValue
+    public static TestingServiceModule forServices(TestingService... services) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected final void configure() {
-    configureTestingServices();
-  }
-
-  /**
-   * Binds {@code testingService} as a {@link TestingService} instance.
-   *
-   * @param testingService the instance to bind
-   */
-  protected final void bindTestingService(TestingService testingService) {
-    Multibinder.newSetBinder(this.binder(), TestingService.class, AcaiInternal.class)
-        .addBinding()
-        .toInstance(testingService);
-  }
-
-  /**
-   * Binds {@code testingService} as a {@link TestingService} class.
-   *
-   * @param testingService the class to bind, instantiated by Guice on first use
-   */
-  protected final void bindTestingService(Class<? extends TestingService> testingService) {
-    Multibinder.newSetBinder(this.binder(), TestingService.class, AcaiInternal.class)
-        .addBinding()
-        .to(testingService);
-  }
-
-  /**
-   * Implementing classes should override this method and call {@link
-   * #bindTestingService(TestingService)} from within it.
-   */
-  protected abstract void configureTestingServices();
-
-  /** Testing service which enables support for Guava's {@link TearDownAccepter}. */
-  static class TearDownAccepterModule extends TestingServiceModule {
     @Override
-    protected void configureTestingServices() {
-      bind(TearDownService.class).in(Singleton.class);
-      bindTestingService(TearDownService.class);
-      bind(TearDownAccepter.class).to(TearDownService.class);
+    protected final void configure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static class TearDownService implements TestingService, TearDownAccepter {
-      private final TearDownStack tearDowns = new TearDownStack();
-
-      @Override
-      public void addTearDown(TearDown tearDown) {
-        tearDowns.addTearDown(tearDown);
-      }
-
-      @AfterTest
-      void tearDown() {
-        tearDowns.runTearDown();
-      }
+    /**
+     * Binds {@code testingService} as a {@link TestingService} instance.
+     *
+     * @param testingService the instance to bind
+     */
+    protected final void bindTestingService(TestingService testingService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    /**
+     * Binds {@code testingService} as a {@link TestingService} class.
+     *
+     * @param testingService the class to bind, instantiated by Guice on first use
+     */
+    protected final void bindTestingService(Class<? extends TestingService> testingService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Implementing classes should override this method and call {@link
+     * #bindTestingService(TestingService)} from within it.
+     */
+    protected abstract void configureTestingServices();
+
+    /**
+     * Testing service which enables support for Guava's {@link TearDownAccepter}.
+     */
+    static class TearDownAccepterModule extends TestingServiceModule {
+
+        @Override
+        protected void configureTestingServices() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static class TearDownService implements TestingService, TearDownAccepter {
+
+            private final TearDownStack tearDowns = new TearDownStack();
+
+            @Override
+            public void addTearDown(TearDown tearDown) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @AfterTest
+            void tearDown() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+    }
 }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package com.google.acai;
 
 import com.google.inject.AbstractModule;
@@ -36,82 +35,76 @@ import java.util.Optional;
  * GuiceBerry concepts in tests that use Acai is not recommended.
  */
 class GuiceberryCompatibilityModule extends AbstractModule {
-  private static final String GUICEBRRY_TEST_SCOPED_ANNOTATION = "com.google.guiceberry.TestScoped";
-  private static final MethodReference GUICEBERRY_ENV_MAIN_RUN =
-      new MethodReference("com.google.guiceberry.GuiceBerryEnvMain", "run");
-  private static final MethodReference TEST_WRAPPER_RUN_BEFORE_TEST =
-      new MethodReference("com.google.guiceberry.TestWrapper", "toRunBeforeTest");
-  private static final MethodReference TEST_SCOPE_LISTENER_ENTERING_SCOPE =
-      new MethodReference(
-          "com.google.inject.testing.guiceberry.TestScopeListener", "enteringScope");
-  private static final MethodReference TEST_SCOPE_LISTENER_EXITING_SCOPE =
-      new MethodReference(
-          "com.google.inject.testing.guiceberry.TestScopeListener", "exitingScope");
 
-  @Override
-  protected void configure() {
-    classForName(GUICEBRRY_TEST_SCOPED_ANNOTATION)
-        .map(clazz -> clazz.asSubclass(Annotation.class))
-        .ifPresent(annotation -> bindScope(annotation, TestScope.INSTANCE));
+    private static final String GUICEBRRY_TEST_SCOPED_ANNOTATION = "com.google.guiceberry.TestScoped";
 
-    install(TestingServiceModule.forServices(GuiceBerryService.class));
-  }
+    private static final MethodReference GUICEBERRY_ENV_MAIN_RUN = new MethodReference("com.google.guiceberry.GuiceBerryEnvMain", "run");
 
-  /** Adapter which wraps GuiceBerry concepts in a TestingService. */
-  private static class GuiceBerryService implements TestingService {
-    @Inject Injector injector;
+    private static final MethodReference TEST_WRAPPER_RUN_BEFORE_TEST = new MethodReference("com.google.guiceberry.TestWrapper", "toRunBeforeTest");
 
-    @BeforeSuite
-    public void run() throws Throwable {
-      invokeIfBound(injector, GUICEBERRY_ENV_MAIN_RUN);
+    private static final MethodReference TEST_SCOPE_LISTENER_ENTERING_SCOPE = new MethodReference("com.google.inject.testing.guiceberry.TestScopeListener", "enteringScope");
+
+    private static final MethodReference TEST_SCOPE_LISTENER_EXITING_SCOPE = new MethodReference("com.google.inject.testing.guiceberry.TestScopeListener", "exitingScope");
+
+    @Override
+    protected void configure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @BeforeTest
-    public void beforeTest() throws Throwable {
-      invokeIfBound(injector, TEST_SCOPE_LISTENER_ENTERING_SCOPE);
-      invokeIfBound(injector, TEST_WRAPPER_RUN_BEFORE_TEST);
+    /**
+     * Adapter which wraps GuiceBerry concepts in a TestingService.
+     */
+    private static class GuiceBerryService implements TestingService {
+
+        @Inject
+        Injector injector;
+
+        @BeforeSuite
+        public void run() throws Throwable {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @BeforeTest
+        public void beforeTest() throws Throwable {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @AfterTest
+        public void afterTest() throws Throwable {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @AfterTest
-    public void afterTest() throws Throwable {
-      invokeIfBound(injector, TEST_SCOPE_LISTENER_EXITING_SCOPE);
+    /**
+     * Invokes the nullary {@code method} if there is an existing binding for its class on {@code
+     * injector}.
+     *
+     * <p>If {@code className} cannot be found in the classpath or there is no binding configured this
+     * method does nothing.
+     */
+    private static void invokeIfBound(Injector injector, MethodReference method) throws Throwable {
+        Optional<Class<?>> clazz = classForName(method.className()).filter(c -> injector.getExistingBinding(Key.get(c)) != null);
+        if (!clazz.isPresent()) {
+            // No existing binding for class, nothing to do.
+            return;
+        }
+        try {
+            clazz.get().getMethod(method.methodName()).invoke(injector.getInstance(clazz.get()));
+        } catch (InvocationTargetException e) {
+            throw e.getCause();
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("Failed to invoke " + method.methodName() + " on " + method.className(), e);
+        }
     }
-  }
 
-  /**
-   * Invokes the nullary {@code method} if there is an existing binding for its class on {@code
-   * injector}.
-   *
-   * <p>If {@code className} cannot be found in the classpath or there is no binding configured this
-   * method does nothing.
-   */
-  private static void invokeIfBound(Injector injector, MethodReference method) throws Throwable {
-    Optional<Class<?>> clazz =
-        classForName(method.className())
-            .filter(c -> injector.getExistingBinding(Key.get(c)) != null);
-
-    if (!clazz.isPresent()) {
-      // No existing binding for class, nothing to do.
-      return;
+    private static Optional<Class<?>> classForName(String className) {
+        try {
+            return Optional.of(Class.forName(className));
+        } catch (ClassNotFoundException e) {
+            return Optional.empty();
+        }
     }
 
-    try {
-      clazz.get().getMethod(method.methodName()).invoke(injector.getInstance(clazz.get()));
-    } catch (InvocationTargetException e) {
-      throw e.getCause();
-    } catch (ReflectiveOperationException e) {
-      throw new RuntimeException(
-          "Failed to invoke " + method.methodName() + " on " + method.className(), e);
+    record MethodReference(String className, String methodName) {
     }
-  }
-
-  private static Optional<Class<?>> classForName(String className) {
-    try {
-      return Optional.of(Class.forName(className));
-    } catch (ClassNotFoundException e) {
-      return Optional.empty();
-    }
-  }
-
-  record MethodReference(String className, String methodName) {}
 }

@@ -21,3 +21,8 @@ release.properties
 Session.vim
 .netrwhist
 *~
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/
